@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sermons — ZHDM</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root{
+  --navy:#0D1F4E;--nd:#07122E;--nl:#1A3070;--np:#243F90;
+  --gold:#F5D060;--gl:#E4BB38;--gb:#F6D158;--gp:#FAEAA0;
+  --crimson:#7A1A30;--green:#1E6B35;
+  --bg:#FFFFFF;--bg2:#F7F3EB;--bg3:#EDE6D0;--bg4:#E2D9C0;
+  --card:#FFFFFF;--card2:#F3EDE0;
+  --txt:#1C2B55;--txt2:#060F28;--txt3:#56688A;--txt4:#8898B8;
+  --border:rgba(13,31,78,.1);--gborder:rgba(200,153,30,.3);
+  --sh:0 2px 16px rgba(13,31,78,.08);
+  --shm:0 8px 36px rgba(13,31,78,.13);
+  --shl:0 20px 60px rgba(13,31,78,.16);
+  --r:0px;
+}
+[data-theme="dark"]{
+  --bg:#060E1C;--bg2:#0A1525;--bg3:#0E1B30;--bg4:#121F36;
+  --card:#0A1525;--card2:#0F1D32;
+  --txt:rgba(185,210,255,.78);--txt2:#E0ECFF;--txt3:rgba(185,210,255,.5);--txt4:rgba(185,210,255,.3);
+  --border:rgba(200,153,30,.14);--gborder:rgba(200,153,30,.22);
+  --sh:0 2px 16px rgba(0,0,0,.25);--shm:0 8px 36px rgba(0,0,0,.35);--shl:0 20px 60px rgba(0,0,0,.45);
+}
+
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'EB Garamond',Georgia,serif;font-size:18px;line-height:1.75;background:var(--bg);color:var(--txt);overflow-x:hidden;transition:background .3s,color .3s}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+::selection{background:var(--gold);color:var(--nd)}
+
+/* grain */
+body::before{content:'';position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:.022;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");background-size:180px}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY SYSTEM
+═══════════════════════════════════════════ */
+.font-display{font-family:'Cinzel Decorative',serif}
+.font-sub{font-family:'Cinzel',serif}
+.font-body{font-family:'EB Garamond',Georgia,serif}
+.font-ui{font-family:'Inter',sans-serif}
+
+/* ═══════════════════════════════════════════
+   ANNOUNCEMENT BAR
+═══════════════════════════════════════════ */
+#ann-bar{background:linear-gradient(135deg,var(--nd),var(--nl),var(--nd));padding:10px 60px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;z-index:900;transition:all .3s}
+#ann-bar.hide{display:none}
+.ann-live{display:inline-flex;align-items:center;gap:6px;background:rgba(220,30,40,.9);padding:3px 10px;border-radius:2px}
+.ann-live-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:ablink 1.4s infinite}
+@keyframes ablink{0%,100%{opacity:1}50%{opacity:.3}}
+.ann-live span{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:#fff}
+.ann-txt{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85);text-align:center}
+.ann-txt strong{color:var(--gl)}
+.ann-txt a{color:var(--gl);border-bottom:1px solid rgba(228,187,56,.35)}
+.ann-close{position:absolute;right:16px;background:none;border:none;color:rgba(255,255,255,.35);font-size:17px;line-height:1;transition:color .2s;padding:4px 8px}
+.ann-close:hover{color:#fff}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+#nav{position:fixed;top:0;left:0;right:0;z-index:700;display:flex;align-items:center;justify-content:space-between;padding:18px 56px;transition:all .4s}
+#nav.solid{background:var(--nd);padding:12px 56px;box-shadow:0 2px 40px rgba(0,0,0,.3)}
+.nav-brand{display:flex;align-items:center;gap:12px}
+.nav-brand-logo{width:42px;height:42px;border-radius:50%;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.2);flex-shrink:0}
+.nav-brand-logo img{width:38px;height:38px;object-fit:contain}
+.nav-brand-name{display:flex;flex-direction:column}
+.nav-brand-name b{font-family:'Cinzel',serif;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#fff;line-height:1.35}
+.nav-brand-name small{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gl);opacity:.8}
+.nav-links{display:flex;gap:28px;list-style:none;align-items:center}
+.nav-links a{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7);position:relative;padding-bottom:3px;transition:color .25s}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gl);transform:scaleX(0);transform-origin:center;transition:transform .3s}
+.nav-links a:hover{color:var(--gl)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:8px}
+/* search toggle */
+.nav-search-btn{background:none;border:none;color:rgba(255,255,255,.6);font-size:18px;padding:6px;transition:color .2s;display:flex;align-items:center}
+.nav-search-btn:hover{color:var(--gl)}
+/* lang selector */
+.lang-sel{background:none;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.65);font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;padding:6px 10px;cursor:pointer;transition:all .2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='rgba(228,187,56,.6)'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;padding-right:22px}
+.lang-sel:focus{outline:none;border-color:var(--gl)}
+.lang-sel option{background:#0D1F4E;color:#fff}
+/* dark toggle */
+.dm-btn{width:40px;height:22px;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);position:relative;flex-shrink:0;transition:background .3s}
+.dm-btn::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--gl);transition:transform .3s}
+[data-theme="dark"] .dm-btn{background:rgba(200,153,30,.2);border-color:rgba(200,153,30,.3)}
+[data-theme="dark"] .dm-btn::after{transform:translateX(18px)}
+.nav-give{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--nd);background:var(--gl);border:none;padding:9px 20px;transition:all .25s;white-space:nowrap}
+.nav-give:hover{background:var(--gb);transform:translateY(-1px)}
+/* hamburger */
+.nav-ham{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:6px;z-index:720}
+.nav-ham span{display:block;width:24px;height:2px;background:#fff;border-radius:1px;transition:all .35s;transform-origin:center}
+.nav-ham.x span:first-child{transform:translateY(7px) rotate(45deg)}
+.nav-ham.x span:nth-child(2){opacity:0;transform:scaleX(0)}
+.nav-ham.x span:last-child{transform:translateY(-7px) rotate(-45deg)}
+
+</style>
+<style>
+/* ═══════════════════════════════════════════
+   SEARCH OVERLAY
+═══════════════════════════════════════════ */
+#search-overlay{position:fixed;inset:0;z-index:1500;background:rgba(4,9,20,.92);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:120px;opacity:0;pointer-events:none;transition:opacity .35s}
+#search-overlay.open{opacity:1;pointer-events:all}
+.search-wrap{width:min(680px,90vw)}
+.search-label{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gl);margin-bottom:16px;display:block;text-align:center}
+.search-box{display:flex;border-bottom:2px solid var(--gl);margin-bottom:28px}
+.search-input{flex:1;background:none;border:none;padding:14px 0;font-family:'EB Garamond',serif;font-size:1.5rem;color:#fff;outline:none}
+.search-input::placeholder{color:rgba(255,255,255,.25)}
+.search-submit{background:none;border:none;color:var(--gl);font-size:1.4rem;padding:0 12px}
+.search-close{position:absolute;top:80px;right:40px;background:none;border:none;color:rgba(255,255,255,.35);font-size:26px;transition:color .2s}
+.search-close:hover{color:#fff}
+.search-results{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.sr-item{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);padding:16px 20px;cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:16px}
+.sr-item:hover{background:rgba(200,153,30,.12);border-color:rgba(200,153,30,.25)}
+.sr-ico{font-size:20px;flex-shrink:0}
+.sr-info strong{display:block;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.1em;color:#fff;margin-bottom:3px}
+.sr-info span{font-size:.88rem;color:rgba(255,255,255,.45)}
+.sr-tag{margin-left:auto;font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gl);background:rgba(200,153,30,.12);padding:4px 10px;flex-shrink:0}
+.search-hint{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.22);text-align:center;margin-top:20px}
+
+/* ═══════════════════════════════════════════
+   MOBILE DRAWER
+═══════════════════════════════════════════ */
+#drawer{position:fixed;inset:0;z-index:695;pointer-events:none}
+#drawer.open{pointer-events:all}
+.drawer-bg{position:absolute;inset:0;background:rgba(4,9,20,.75);opacity:0;transition:opacity .35s;backdrop-filter:blur(4px)}
+#drawer.open .drawer-bg{opacity:1}
+.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(360px,92vw);background:var(--nd);overflow-y:auto;transform:translateX(100%);transition:transform .42s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;padding:72px 32px 44px}
+#drawer.open .drawer-panel{transform:translateX(0)}
+.d-header{display:flex;align-items:center;gap:12px;padding-bottom:28px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.d-header img{width:50px;height:50px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.08);padding:5px}
+.d-header-text b{display:block;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gl);line-height:1.4}
+.d-header-text small{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.2em;color:rgba(255,255,255,.35)}
+.d-nav{list-style:none;margin:8px 0 24px}
+.d-nav a{display:flex;align-items:center;gap:14px;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6);padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05);transition:color .22s}
+.d-nav a:hover{color:var(--gl)}
+.d-nav-ico{font-size:17px;width:24px;text-align:center;opacity:.65}
+.d-tools{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+/* lang in drawer */
+.d-lang{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:9px 14px;cursor:pointer;flex:1;text-align:center;appearance:none;transition:all .2s}
+.d-lang:hover{color:var(--gl);border-color:rgba(200,153,30,.3)}
+.d-dm{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer;margin-bottom:4px}
+.d-dm span{font-family:'Cinzel',serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.d-give{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--nd);background:var(--gl);border:none;padding:14px;text-align:center;display:block;width:100%;margin-bottom:20px;transition:all .25s}
+.d-give:hover{background:var(--gb)}
+.d-socials{display:flex;gap:8px;justify-content:center;padding-top:20px;margin-top:auto}
+.d-soc{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:13px;transition:all .22s}
+.d-soc:hover{border-color:var(--gl);color:var(--gl)}
+
+/* ═══════════════════════════════════════════
+   WELCOME POPUP
+═══════════════════════════════════════════ */
+#popup{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(4,9,20,.82);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .4s}
+#popup.on{opacity:1;pointer-events:all}
+.pop-card{background:var(--nd);width:min(540px,94vw);position:relative;overflow:hidden;transform:translateY(28px) scale(.97);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+#popup.on .pop-card{transform:none}
+.pop-top{background:linear-gradient(135deg,var(--navy),var(--nl));padding:44px 48px 36px;text-align:center;border-bottom:2px solid var(--gold)}
+.pop-logo{width:82px;height:82px;border-radius:50%;border:2px solid rgba(200,153,30,.4);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.pop-logo img{width:70px;object-fit:contain}
+.pop-top h2{font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--gl);margin-bottom:8px;line-height:1.15}
+.pop-top p{font-size:1rem;color:rgba(255,255,255,.6);font-style:italic;line-height:1.6}
+.pop-body{padding:28px 48px 40px}
+.pop-verse{background:rgba(255,255,255,.04);border-left:3px solid var(--gold);padding:14px 18px;margin-bottom:24px}
+.pop-verse p{font-size:.95rem;font-style:italic;color:rgba(255,255,255,.72);line-height:1.6}
+.pop-verse cite{font-style:normal;font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gl);margin-top:6px;display:block}
+.pop-btns{display:flex;gap:10px}
+.pop-close{position:absolute;top:14px;right:16px;background:none;border:none;color:rgba(255,255,255,.28);font-size:19px;transition:color .2s}
+.pop-close:hover{color:var(--gl)}
+.pbtn-p{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--nd);background:var(--gl);border:none;padding:13px 24px;flex:1;transition:all .25s}
+.pbtn-p:hover{background:var(--gb)}
+.pbtn-s{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.5);background:transparent;border:1px solid rgba(255,255,255,.15);padding:13px 24px;flex:1;transition:all .25s}
+.pbtn-s:hover{border-color:rgba(255,255,255,.4);color:#fff}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn-gold{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--nd);background:var(--gl);border:none;padding:14px 36px;transition:all .28s;display:inline-block}
+.btn-gold:hover{background:var(--gb);transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,153,30,.35)}
+.btn-ghost{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.3);padding:14px 36px;transition:all .28s;display:inline-block}
+.btn-ghost:hover{border-color:var(--gl);color:var(--gl)}
+.btn-navy{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:#fff;background:var(--navy);border:none;padding:13px 34px;transition:all .28s;display:inline-block}
+.btn-navy:hover{background:var(--nl);transform:translateY(-2px);box-shadow:var(--shm)}
+.btn-outline{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);background:transparent;border:1px solid rgba(13,31,78,.22);padding:13px 34px;transition:all .28s;display:inline-block}
+[data-theme="dark"] .btn-outline{color:var(--gl);border-color:rgba(200,153,30,.28)}
+.btn-outline:hover{border-color:var(--navy);background:rgba(13,31,78,.05)}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.si{max-width:1200px;margin:0 auto;padding:0 56px}
+.sp{padding:108px 0}
+.sp-sm{padding:72px 0}
+
+/* Section labels */
+.lbl{font-family:'Cinzel',serif;font-size:.58rem;letter-spacing:.45em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lbl::before{content:'';width:26px;height:1px;background:var(--gold);flex-shrink:0}
+.lbl.c{justify-content:center}
+.lbl.c::after{content:'';width:26px;height:1px;background:var(--gold);flex-shrink:0}
+.lbl-light{color:var(--gl)}
+.lbl-light::before,.lbl-light::after{background:var(--gl)}
+
+/* Section headings */
+.sh{font-family:'Cinzel Decorative',serif;font-size:clamp(1.45rem,3.2vw,2.6rem);font-weight:700;color:var(--txt2);line-height:1.12;letter-spacing:.02em}
+[data-theme="dark"] .sh{color:var(--txt2)}
+.sh.c{text-align:center}
+.sh em{font-style:italic;color:var(--gold)}
+.sh-light{color:var(--gl)}
+.sh-white{color:#fff}
+
+/* Dividers */
+.ornament{display:flex;align-items:center;justify-content:center;gap:16px;opacity:.3;margin:16px 0}
+.ornament::before,.ornament::after{content:'';flex:1;height:1px;background:var(--gold)}
+.ornament span{font-size:16px;color:var(--gold)}
+
+/* Reveal */
+.rv{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+.rv-d1{transition-delay:.1s}
+.rv-d2{transition-delay:.2s}
+.rv-d3{transition-delay:.3s}
+
+/* ═══════════════════════════════════════════
+   SERMONS
+═══════════════════════════════════════════ */
+.sermons{background:var(--bg2)}
+.sf-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:32px}
+.sf{font-family:'Cinzel',serif;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--txt);background:transparent;border:1px solid var(--border);padding:8px 17px;transition:all .25s}
+.sf.on,.sf:hover{background:var(--navy);color:var(--gl);border-color:var(--navy)}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.sc{background:var(--card);border:1px solid var(--border);overflow:hidden;transition:all .32s;cursor:pointer;box-shadow:var(--sh)}
+.sc:hover{transform:translateY(-6px);box-shadow:var(--shl);border-color:rgba(200,153,30,.3)}
+.sc-thumb{height:160px;background:var(--nd);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sc-thumb::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(200,153,30,.16) 0%,transparent 68%)}
+.sc-play{width:50px;height:50px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:transform .28s}
+.sc:hover .sc-play{transform:scale(1.14)}
+.sc-play::after{content:'▶';font-size:15px;color:var(--nd);margin-left:3px}
+.sc-cat{position:absolute;top:10px;left:10px;font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;background:var(--gold);color:var(--nd);padding:3px 9px;z-index:1}
+.sc-body{padding:20px}
+.sc-date{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.sc-title{font-family:'Cinzel',serif;font-size:.88rem;font-weight:700;color:var(--txt2);margin-bottom:5px;line-height:1.35}
+.sc-spk{font-size:.85rem;color:var(--txt3)}
+.sc-foot{display:flex;justify-content:space-between;align-items:center;padding:11px 20px;border-top:1px solid var(--border);background:rgba(13,31,78,.02)}
+[data-theme="dark"] .sc-foot{background:rgba(200,153,30,.02)}
+.sc-dur{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.14em;color:var(--txt4)}
+.sc-acts{display:flex;gap:9px}
+.sc-act{font-size:13px;color:var(--txt4);cursor:pointer;transition:color .2s}
+
+/* ═══════════════════════════════════════════
+   AUDIO PLAYER
+═══════════════════════════════════════════ */
+#ap{position:fixed;bottom:0;left:0;right:0;background:var(--nd);border-top:1px solid rgba(200,153,30,.2);padding:16px 24px;display:none;flex-wrap:wrap;gap:16px;align-items:center;z-index:800}
+.ap-ic{font-size:24px;color:var(--gl)}
+.ap-info{flex:1;min-width:200px}
+.ap-title{font-family:'Cinzel',serif;font-size:.75rem;font-weight:700;color:#fff;margin-bottom:2px}
+.ap-spk{font-size:.8rem;color:rgba(255,255,255,.6)}
+.ap-ctrl{display:flex;gap:8px;align-items:center}
+.ap-b{background:none;border:none;color:rgba(255,255,255,.7);font-size:18px;padding:6px;transition:color .2s}
+.ap-pp{background:var(--gl);border:none;color:var(--nd);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .2s}
+.ap-pp:hover{transform:scale(1.1)}
+.ap-prog{flex:1;min-width:200px;display:flex;gap:8px;align-items:center}
+.ap-t{font-size:.75rem;color:rgba(255,255,255,.7);font-family:'Inter',sans-serif}
+.ap-bar{flex:1;height:4px;background:rgba(255,255,255,.2);border-radius:2px;position:relative;cursor:pointer}
+.ap-fill{height:100%;background:var(--gl);border-radius:2px;transition:width .1s}
+.ap-x{background:none;border:none;color:rgba(255,255,255,.5);font-size:16px;padding:6px;transition:color .2s}
+.ap-x:hover{color:#fff}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer{background:var(--nd);padding:64px 0 32px}
+.foot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-bottom:40px}
+.f-brand{display:flex;flex-direction:column;gap:16px}
+.f-brand img{width:48px;height:48px;border-radius:50%;object-fit:contain;background:rgba(255,255,255,.08);padding:6px}
+.f-brand-t b{font-family:'Cinzel',serif;font-size:.8rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gl);line-height:1.3}
+.f-brand-t small{font-family:'Cinzel',serif;font-size:.52rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.f-desc{font-size:.9rem;color:rgba(255,255,255,.5);line-height:1.6;max-width:280px}
+.fcol h4{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:#fff;margin-bottom:16px}
+.fcol ul{list-style:none}
+.fcol a{display:block;font-size:.88rem;color:rgba(255,255,255,.5);margin-bottom:8px;transition:color .2s}
+.fcol a:hover{color:var(--gl)}
+.foot-bot{display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid rgba(255,255,255,.08)}
+.foot-bot p{font-size:.85rem;color:rgba(255,255,255,.35)}
+.f-socs{display:flex;gap:12px}
+.fsoc{width:32px;height:32px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:12px;transition:all .22s}
+.fsoc:hover{border-color:var(--gl);color:var(--gl)}
+
+/* ═══════════════════════════════════════════
+   FLOATERS
+═══════════════════════════════════════════ */
+#btt{position:fixed;bottom:20px;right:20px;z-index:800;width:48px;height:48px;border-radius:50%;background:var(--nd);border:1px solid rgba(200,153,30,.2);display:none;align-items:center;justify-content:center;color:var(--gl);font-size:18px;cursor:pointer;transition:all .25s}
+#btt.show{display:flex}
+#btt:hover{background:var(--gl);color:var(--nd)}
+</style>
+</head>
+<body>
+
+<!-- ════ POPUP ════ -->
+<div id="popup">
+  <div class="pop-card">
+    <button class="pop-close" onclick="closePopup()">✕</button>
+    <div class="pop-top">
+      <div class="pop-logo"><img src="/mnt/user-data/uploads/1000394590.jpg" alt="ZHDM"></div>
+      <h2>Welcome to Zion</h2>
+      <p>You are not here by accident. God has a healing, a freedom, and a destiny prepared for you.</p>
+    </div>
+    <div class="pop-body">
+      <div class="pop-verse">
+        <p>"Upon Mount Zion there shall be deliverance, and there shall be holiness; and the house of Jacob shall possess their possessions."</p>
+        <cite>— Obadiah 1:17</cite>
+      </div>
+      <div class="pop-btns">
+        <button class="pbtn-p" onclick="closePopup();window.location.href='prayer.html'">🙏 Submit a Prayer</button>
+        <button class="pbtn-s" onclick="closePopup()">Explore Ministry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SEARCH OVERLAY ════ -->
+<div id="search-overlay">
+  <button class="search-close" onclick="closeSearch()">✕</button>
+  <div class="search-wrap">
+    <span class="search-label">Search the Ministry</span>
+    <div class="search-box">
+      <input class="search-input" id="s-inp" type="text" placeholder="Search sermons, events, services…" oninput="doSearch(this.value)">
+      <button class="search-submit">🔍</button>
+    </div>
+    <div class="search-results" id="s-results"></div>
+    <p class="search-hint">Press ESC to close · Try "healing", "prayer", "events"</p>
+  </div>
+</div>
+
+<!-- ════ ANNOUNCEMENT BAR ════ -->
+<div id="ann-bar">
+  <div class="ann-live"><div class="ann-live-dot"></div><span>Upcoming</span></div>
+  <p class="ann-txt">🔔 Annual Revival Conference — <strong>April 12–14, 2025</strong> · Monrovia, Liberia · <a href="events.html">Register →</a></p>
+  <button class="ann-close" onclick="this.closest('#ann-bar').classList.add('hide')">✕</button>
+</div>
+
+<!-- ════ NAV ════ -->
+<nav id="nav">
+  <a href="index.html" class="nav-brand">
+    <div class="nav-brand-logo"><img src="/mnt/user-data/uploads/1000394590.jpg" alt="ZHDM"></div>
+    <div class="nav-brand-name"><b>Zion Healing &amp; Deliverance</b><small>Ministries International</small></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="sermons.html">Sermons</a></li>
+    <li><a href="events.html">Events</a></li>
+    <li><a href="prayer.html">Prayer</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-search-btn" onclick="openSearch()" title="Search">🔍</button>
+    <select class="lang-sel" onchange="changeLang(this.value)" title="Language">
+      <option value="en">🌐 EN</option>
+      <option value="fr">🌐 FR</option>
+    </select>
+    <button class="dm-btn" onclick="toggleDark()" title="Toggle dark mode"></button>
+    <a href="contact.html" class="nav-give">Give Now</a>
+    <button class="nav-ham" id="ham" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ════ MOBILE DRAWER ════ -->
+<div id="drawer">
+  <div class="drawer-bg" onclick="toggleDrawer()"></div>
+  <div class="drawer-panel">
+    <div class="d-header">
+      <img src="/mnt/user-data/uploads/1000394590.jpg" alt="ZHDM">
+      <div class="d-header-text"><b>Zion Healing &amp; Deliverance</b><small>Ministries International</small></div>
+    </div>
+    <ul class="d-nav">
+      <li><a href="index.html" onclick="closeDrawer()"><span class="d-nav-ico">🏠</span>Home</a></li>
+      <li><a href="about.html" onclick="closeDrawer()"><span class="d-nav-ico">⛪</span>About</a></li>
+      <li><a href="sermons.html" onclick="closeDrawer()"><span class="d-nav-ico">🎵</span>Sermons</a></li>
+      <li><a href="events.html" onclick="closeDrawer()"><span class="d-nav-ico">📅</span>Events</a></li>
+      <li><a href="prayer.html" onclick="closeDrawer()"><span class="d-nav-ico">🙏</span>Prayer Wall</a></li>
+      <li><a href="contact.html" onclick="closeDrawer()"><span class="d-nav-ico">✉</span>Contact</a></li>
+    </ul>
+    <div class="d-tools">
+      <button class="d-lang" onclick="changeLang('en');closeDrawer()">🌐 English</button>
+      <button class="d-lang" onclick="changeLang('fr');closeDrawer()">🌐 Français</button>
+    </div>
+    <div class="d-dm" onclick="toggleDark()"><button class="dm-btn"></button><span id="d-dm-lbl">Toggle Dark Mode</span></div>
+    <a href="contact.html" class="d-give" onclick="closeDrawer()">✦ Give Online Now</a>
+    <div class="d-socials">
+      <a href="#" class="d-soc">f</a><a href="#" class="d-soc">▶</a>
+      <a href="#" class="d-soc">✉</a><a href="#" class="d-soc">📱</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SERMONS ════ -->
+<section class="sermons sp" id="sermons">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:44px" class="rv">
+      <div class="lbl c">Media Library</div>
+      <h2 class="sh c">Sermons &amp; <em>Teachings</em></h2>
+      <p style="margin-top:12px;max-width:700px;margin-left:auto;margin-right:auto;color:var(--txt3);font-size:1rem">Enjoy the featured sermon video from our YouTube channel now on the home page. See the latest full service at the top of Home, and explore the full sermon catalog below. </p>
+    </div>
+    <div class="sf-row rv">
+      <button class="sf on" onclick="filterS('all',this)">All</button>
+      <button class="sf" onclick="filterS('healing',this)">Healing</button>
+      <button class="sf" onclick="filterS('deliverance',this)">Deliverance</button>
+      <button class="sf" onclick="filterS('prophecy',this)">Prophecy</button>
+      <button class="sf" onclick="filterS('identity',this)">Identity</button>
+      <button class="sf" onclick="filterS('family',this)">Family</button>
+    </div>
+    <div class="sg rv rv-d1" id="sg"></div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer>
+  <div class="si">
+    <div class="foot-grid">
+      <div>
+        <div class="f-brand"><img src="/mnt/user-data/uploads/1000394590.jpg" alt="ZHDM"><div class="f-brand-t"><b>Zion Healing &amp; Deliverance</b><small>Ministries International</small></div></div>
+        <p class="f-desc">A Christ-centered, Spirit-led ministry bringing healing, deliverance, and salvation to nations — restoring hope and empowering people to possess their divine inheritance.</p>
+      </div>
+      <div class="fcol"><h4>Ministry</h4><ul><li><a href="about.html">About Zion</a></li><li><a href="about.html#services">Services</a></li><li><a href="about.html#values">Our Values</a></li><li><a href="about.html#leadership">Leadership</a></li></ul></div>
+      <div class="fcol"><h4>Resources</h4><ul><li><a href="sermons.html">Sermon Library</a></li><li><a href="events.html">Events</a></li><li><a href="events.html#gallery">Gallery</a></li><li><a href="about.html#testimonies">Testimonies</a></li></ul></div>
+      <div class="fcol"><h4>Connect</h4><ul><li><a href="contact.html">Contact Us</a></li><li><a href="prayer.html">Prayer Wall</a></li><li><a href="contact.html#giving">Give Online</a></li><li><a href="contact.html#newsletter">Newsletter</a></li></ul></div>
+    </div>
+    <div class="foot-bot">
+      <p>© 2025 Zion Healing &amp; Deliverance Ministries International · Monrovia, Liberia · All Rights Reserved</p>
+      <div class="f-socs"><a href="#" class="fsoc">f</a><a href="#" class="fsoc">▶</a><a href="#" class="fsoc">✉</a><a href="#" class="fsoc">✦</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- ════ AUDIO PLAYER ════ -->
+<div id="ap">
+  <div class="ap-ic">🎵</div>
+  <div class="ap-info"><div class="ap-title" id="ap-title">—</div><div class="ap-spk" id="ap-spk"></div></div>
+  <div class="ap-ctrl">
+    <button class="ap-b" onclick="apSkip(-15)">↩</button>
+    <button class="ap-pp" id="ap-pp" onclick="apToggle()">▶</button>
+    <button class="ap-b" onclick="apSkip(15)">↪</button>
+  </div>
+  <div class="ap-prog">
+    <span class="ap-t" id="ap-t">0:00</span>
+    <div class="ap-bar" onclick="apSeek(event)"><div class="ap-fill" id="ap-fill"></div></div>
+    <span class="ap-t" id="ap-dur">—</span>
+  </div>
+  <button class="ap-x" onclick="closeAP()">✕</button>
+</div>
+
+<div id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+/* ════ DATA ════ */
+const SERMONS=[
+  {id:1,title:"Breaking Every Chain",speaker:"Pastor Zion",date:"Mar 16, 2025",cat:"deliverance",dur:"48:22"},
+  {id:2,title:"Your Healing Is Now",speaker:"Pastor Zion",date:"Mar 9, 2025",cat:"healing",dur:"54:10"},
+  {id:3,title:"Know Who You Are in Christ",speaker:"Minister Grace",date:"Mar 2, 2025",cat:"identity",dur:"41:05"},
+  {id:4,title:"The Spirit of Prophecy",speaker:"Pastor Zion",date:"Feb 23, 2025",cat:"prophecy",dur:"60:18"},
+  {id:5,title:"Restoring the Family Altar",speaker:"Minister Grace",date:"Feb 16, 2025",cat:"family",dur:"38:44"},
+  {id:6,title:"Possessing Your Inheritance",speaker:"Pastor Zion",date:"Feb 9, 2025",cat:"identity",dur:"52:31"},
+];
+const SEARCH_INDEX=[
+  {title:"Healing Ministry",desc:"Physical, emotional and spiritual healing through prayer",cat:"Service",link:"about.html#services",ico:"🙏"},
+  {title:"Deliverance Ministry",desc:"Breaking spiritual bondage and oppression through Christ",cat:"Service",link:"about.html#services",ico:"⚔️"},
+  {title:"Breaking Every Chain",desc:"Sermon by Pastor Zion · Deliverance",cat:"Sermon",link:"sermons.html",ico:"🎵"},
+  {title:"Your Healing Is Now",desc:"Sermon by Pastor Zion · Healing",cat:"Sermon",link:"sermons.html",ico:"🎵"},
+  {title:"Annual Revival Conference",desc:"April 12–14, 2025 · Monrovia, Liberia",cat:"Event",link:"events.html",ico:"📅"},
+  {title:"Prayer Wall",desc:"Submit your prayer request to the Zion family",cat:"Feature",link:"prayer.html",ico:"🙏"},
+  {title:"Marriage & Family Seminar",desc:"Quarterly program for couples and families",cat:"Program",link:"about.html#programs",ico:"💑"},
+  {title:"Leadership Team",desc:"Meet Pastor Zion, Minister Grace, and Deacon David",cat:"About",link:"about.html#leadership",ico:"👤"},
+  {title:"Give Online",desc:"Support the ministry — one-time or monthly",cat:"Giving",link:"contact.html#giving",ico:"💛"},
+  {title:"Youth Fellowship",desc:"Weekly gathering for young people",cat:"Program",link:"about.html#programs",ico:"🌟"},
+  {title:"Live Stream",desc:"Watch services live every Sunday",cat:"Media",link:"about.html#livestream",ico:"📺"},
+];
+
+let currentS=null,apPlaying=false,apProg=0,apTimer=null;
+
+/* ════ INIT ════ */
+(()=>{const t=localStorage.getItem('zhdm-t');if(t)document.documentElement.setAttribute('data-theme',t);const l=localStorage.getItem('zhdm-l');if(l)applyLang(l)})();
+
+/* ════ POPUP ════ */
+setTimeout(()=>document.getElementById('popup').classList.add('on'),2000);
+function closePopup(){document.getElementById('popup').classList.remove('on')}
+document.getElementById('popup').addEventListener('click',e=>{if(e.target===document.getElementById('popup'))closePopup()});
+
+/* ════ DARK MODE ════ */
+function toggleDark(){const t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);localStorage.setItem('zhdm-t',t)}
+
+/* ════ LANGUAGE ════ */
+function changeLang(lang){document.documentElement.setAttribute('data-lang',lang);localStorage.setItem('zhdm-l',lang);applyLang(lang);document.querySelector('.lang-sel').value=lang}
+function applyLang(lang){document.querySelectorAll('[data-'+lang+']').forEach(el=>{el.textContent=el.getAttribute('data-'+lang)})};
+
+/* ════ SEARCH ════ */
+function openSearch(){document.getElementById('search-overlay').classList.add('open');setTimeout(()=>document.getElementById('s-inp').focus(),100)}
+function closeSearch(){document.getElementById('search-overlay').classList.remove('open');document.getElementById('s-inp').value='';document.getElementById('s-results').innerHTML=''}
+function doSearch(q){const res=document.getElementById('s-results');if(!q.trim()){res.innerHTML='';return}const matches=SEARCH_INDEX.filter(i=>i.title.toLowerCase().includes(q.toLowerCase())||i.desc.toLowerCase().includes(q.toLowerCase())||i.cat.toLowerCase().includes(q.toLowerCase()));res.innerHTML=matches.length?matches.map(m=>`<div class="sr-item" onclick="closeSearch();window.location.href='${m.link}'"><span class="sr-ico">${m.ico}</span><div class="sr-info"><strong>${m.title}</strong><span>${m.desc}</span></div><span class="sr-tag">${m.cat}</span></div>`).join(''):'<p style="text-align:center;color:rgba(255,255,255,.3);font-family:\'Cinzel\',serif;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:20px">No results found</p>'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('search-overlay').classList.contains('open'))closeSearch();if(document.getElementById('drawer').classList.contains('open'))closeDrawer()}if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();openSearch()}});
+
+/* ════ MOBILE DRAWER ════ */
+function toggleDrawer(){const d=document.getElementById('drawer');const h=document.getElementById('ham');const open=d.classList.toggle('open');h.classList.toggle('x',open);document.body.style.overflow=open?'hidden':''}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('ham').classList.remove('x');document.body.style.overflow=''}
+
+/* ════ NAV SCROLL ════ */
+window.addEventListener('scroll',()=>{const sy=scrollY;document.getElementById('nav').classList.toggle('solid',sy>60);document.getElementById('btt').classList.toggle('show',sy>400);});
+
+/* ════ SERMONS ════ */
+function renderSermons(cat='all'){const f=cat==='all'?SERMONS:SERMONS.filter(s=>s.cat===cat);document.getElementById('sg').innerHTML=f.map(s=>`<div class="sc" onclick="playSermon(${s.id})"><div class="sc-thumb"><div class="sc-play"></div><span class="sc-cat">${s.cat.charAt(0).toUpperCase()+s.cat.slice(1)}</span></div><div class="sc-body"><div class="sc-date">${s.date}</div><div class="sc-title">${s.title}</div><div class="sc-spk">${s.speaker}</div></div><div class="sc-foot"><span class="sc-dur">⏱ ${s.dur}</span><div class="sc-acts"><span class="sc-act" title="Play">▶</span><span class="sc-act" title="Share" onclick="event.stopPropagation()">↗</span><span class="sc-act" title="Download" onclick="event.stopPropagation()">⬇</span></div></div></div>`).join('')}
+function filterS(cat,btn){document.querySelectorAll('.sf').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderSermons(cat)}
+renderSermons();
+
+/* ════ AUDIO PLAYER ════ */
+function playSermon(id){const s=SERMONS.find(x=>x.id===id);if(!s)return;currentS=s;document.getElementById('ap-title').textContent=s.title;document.getElementById('ap-spk').textContent=s.speaker+' · '+s.dur;document.getElementById('ap-dur').textContent=s.dur;document.getElementById('ap').classList.add('show');apPlaying=true;document.getElementById('ap-pp').textContent='⏸';apProg=0;clearInterval(apTimer);const[m,sc]=s.dur.split(':').map(Number),tot=m*60+sc;apTimer=setInterval(()=>{if(!apPlaying)return;apProg=Math.min(apProg+1,tot);document.getElementById('ap-fill').style.width=(apProg/tot*100)+'%';const em=Math.floor(apProg/60),es=apProg%60;document.getElementById('ap-t').textContent=em+':'+(es<10?'0':'')+es;if(apProg>=tot){apPlaying=false;document.getElementById('ap-pp').textContent='▶';clearInterval(apTimer)}},1000)}
+function apToggle(){apPlaying=!apPlaying;document.getElementById('ap-pp').textContent=apPlaying?'⏸':'▶'}
+function apSkip(s){apProg=Math.max(0,apProg+s)}
+function apSeek(e){if(currentS){const[m,sc]=currentS.dur.split(':').map(Number);apProg=Math.floor(e.offsetX/e.currentTarget.offsetWidth*(m*60+sc))}}
+function closeAP(){document.getElementById('ap').classList.remove('show');clearInterval(apTimer);apPlaying=false}
+
+/* ════ SCROLL REVEAL ════ */
+const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.07});document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
